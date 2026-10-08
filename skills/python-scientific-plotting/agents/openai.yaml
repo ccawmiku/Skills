@@ -1,0 +1,3 @@
+interface:
+  display_name: "Python Scientific Plotting"
+  short_description: "按个人样式绘制静态 Python 科研图，默认输出高分辨率 JPEG"
