@@ -7,17 +7,21 @@
 | Skill | 用途 |
 | --- | --- |
 | [python-scientific-plotting](skills/python-scientific-plotting/SKILL.md) | Python 静态科研绘图的个人样式规范：中英文字体、坐标轴、带边框图例、克制标注，默认交付 600 dpi、质量参数 90 的 JPEG。 |
+| [software-development](skills/software-development/SKILL.md) | 按用户能力画像协作的软件开发与代码排障：自主承担工程判断，限定调查范围，以必要改动和实际验证控制工作投入。 |
 
 ## 仓库结构
 
 ```text
 skills/
-└── python-scientific-plotting/
+├── python-scientific-plotting/
+│   ├── SKILL.md
+│   ├── agents/openai.yaml
+│   └── references/
+│       ├── style-reference.md
+│       └── examples/
+└── software-development/
     ├── SKILL.md
-    ├── agents/openai.yaml
-    └── references/
-        ├── style-reference.md
-        └── examples/
+    └── agents/openai.yaml
 ```
 
 每个 `skills/<skill-name>/` 目录保存完整的 skill，包括入口说明和实际需要的参考资料、图片或脚本。系统内置 skills 与插件自带 skills 不收录在这个个人仓库中。
