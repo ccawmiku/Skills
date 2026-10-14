@@ -1,0 +1,3 @@
+interface:
+  display_name: "Scientific Plotting Gallery"
+  short_description: "Six publication-oriented static plotting presets with reproducible synthetic data"
