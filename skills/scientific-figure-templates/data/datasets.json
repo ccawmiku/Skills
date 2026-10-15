@@ -1,0 +1,553 @@
+{
+  "seed": 20261015,
+  "synthetic": true,
+  "datasets": [
+    {
+      "id": "line_01",
+      "kind": "line",
+      "scene": 1,
+      "title": "电池循环容量保持",
+      "file": "line_01.csv",
+      "synthetic": true,
+      "xlabel": "循环次数",
+      "ylabel": "容量保持率 (%)",
+      "groups": [
+        "基准电极",
+        "表面包覆",
+        "复合电极"
+      ],
+      "n": 6,
+      "summary": "mean_sd",
+      "paired": true
+    },
+    {
+      "id": "line_02",
+      "kind": "line",
+      "scene": 2,
+      "title": "细胞增殖时间曲线",
+      "file": "line_02.csv",
+      "synthetic": true,
+      "xlabel": "培养时间 (h)",
+      "ylabel": "相对细胞数",
+      "groups": [
+        "对照",
+        "低剂量",
+        "高剂量"
+      ],
+      "n": 6,
+      "summary": "mean_sd",
+      "paired": true
+    },
+    {
+      "id": "line_03",
+      "kind": "line",
+      "scene": 3,
+      "title": "模型训练收敛",
+      "file": "line_03.csv",
+      "synthetic": true,
+      "xlabel": "训练轮次",
+      "ylabel": "验证集准确率 (%)",
+      "groups": [
+        "基线模型",
+        "迁移学习",
+        "改进模型"
+      ],
+      "n": 6,
+      "summary": "mean_sd",
+      "paired": true
+    },
+    {
+      "id": "bar_01",
+      "kind": "bar",
+      "scene": 1,
+      "title": "催化剂温度响应",
+      "file": "bar_01.csv",
+      "synthetic": true,
+      "xlabel": "反应温度 (°C)",
+      "ylabel": "转化率 (%)",
+      "categories": [
+        "180",
+        "220",
+        "260"
+      ],
+      "groups": [
+        "催化剂 A",
+        "催化剂 B",
+        "催化剂 C"
+      ],
+      "n": 6,
+      "summary": "mean_sd",
+      "paired": false
+    },
+    {
+      "id": "bar_02",
+      "kind": "bar",
+      "scene": 2,
+      "title": "成像算法噪声鲁棒性",
+      "file": "bar_02.csv",
+      "synthetic": true,
+      "xlabel": "噪声水平",
+      "ylabel": "峰值信噪比 (dB)",
+      "categories": [
+        "低",
+        "中",
+        "高"
+      ],
+      "groups": [
+        "传统算法",
+        "卷积模型",
+        "改进模型"
+      ],
+      "n": 6,
+      "summary": "mean_sd",
+      "paired": false
+    },
+    {
+      "id": "bar_03",
+      "kind": "bar",
+      "scene": 3,
+      "title": "水样污染物去除",
+      "file": "bar_03.csv",
+      "synthetic": true,
+      "xlabel": "污染物",
+      "ylabel": "去除率 (%)",
+      "categories": [
+        "染料",
+        "抗生素",
+        "酚类"
+      ],
+      "groups": [
+        "吸附材料 A",
+        "吸附材料 B",
+        "复合材料"
+      ],
+      "n": 6,
+      "summary": "mean_sd",
+      "paired": false
+    },
+    {
+      "id": "scatter_01",
+      "kind": "scatter",
+      "scene": 1,
+      "title": "材料孔隙率与热导率",
+      "file": "scatter_01.csv",
+      "synthetic": true,
+      "xlabel": "孔隙率 (%)",
+      "ylabel": "热导率 (W/(m·K))",
+      "groups": [
+        "材料 A",
+        "材料 B",
+        "材料 C"
+      ],
+      "n": 30,
+      "summary": "raw"
+    },
+    {
+      "id": "scatter_02",
+      "kind": "scatter",
+      "scene": 2,
+      "title": "传感器标定",
+      "file": "scatter_02.csv",
+      "synthetic": true,
+      "xlabel": "参考浓度 (μmol/L)",
+      "ylabel": "传感信号 (mV)",
+      "groups": [
+        "批次 A",
+        "批次 B",
+        "批次 C"
+      ],
+      "n": 30,
+      "summary": "raw"
+    },
+    {
+      "id": "scatter_03",
+      "kind": "scatter",
+      "scene": 3,
+      "title": "降水与生态生产力",
+      "file": "scatter_03.csv",
+      "synthetic": true,
+      "xlabel": "年降水量 (mm)",
+      "ylabel": "净初级生产力 (g/(m²·a))",
+      "groups": [
+        "样地 A",
+        "样地 B",
+        "样地 C"
+      ],
+      "n": 30,
+      "summary": "raw"
+    },
+    {
+      "id": "box_01",
+      "kind": "box",
+      "scene": 1,
+      "title": "药物干预后细胞因子",
+      "file": "box_01.csv",
+      "synthetic": true,
+      "xlabel": "实验组",
+      "ylabel": "细胞因子浓度 (pg/mL)",
+      "groups": [
+        "对照",
+        "低剂量",
+        "中剂量",
+        "高剂量"
+      ],
+      "n": 32,
+      "summary": "tukey",
+      "paired": false
+    },
+    {
+      "id": "box_02",
+      "kind": "box",
+      "scene": 2,
+      "title": "薄膜制备工艺比较",
+      "file": "box_02.csv",
+      "synthetic": true,
+      "xlabel": "制备工艺",
+      "ylabel": "载流子迁移率 (cm²/(V·s))",
+      "groups": [
+        "工艺 A",
+        "工艺 B",
+        "工艺 C",
+        "工艺 D"
+      ],
+      "n": 32,
+      "summary": "tukey",
+      "paired": false
+    },
+    {
+      "id": "box_03",
+      "kind": "box",
+      "scene": 3,
+      "title": "算法运行延迟",
+      "file": "box_03.csv",
+      "synthetic": true,
+      "xlabel": "算法",
+      "ylabel": "推理延迟 (ms)",
+      "groups": [
+        "算法 A",
+        "算法 B",
+        "算法 C",
+        "算法 D"
+      ],
+      "n": 32,
+      "summary": "tukey",
+      "paired": false
+    },
+    {
+      "id": "violin_01",
+      "kind": "violin",
+      "scene": 1,
+      "title": "药物干预后细胞因子",
+      "file": "violin_01.csv",
+      "synthetic": true,
+      "xlabel": "实验组",
+      "ylabel": "细胞因子浓度 (pg/mL)",
+      "groups": [
+        "对照",
+        "低剂量",
+        "中剂量",
+        "高剂量"
+      ],
+      "n": 32,
+      "summary": "kde_quartiles",
+      "paired": false
+    },
+    {
+      "id": "violin_02",
+      "kind": "violin",
+      "scene": 2,
+      "title": "薄膜制备工艺比较",
+      "file": "violin_02.csv",
+      "synthetic": true,
+      "xlabel": "制备工艺",
+      "ylabel": "载流子迁移率 (cm²/(V·s))",
+      "groups": [
+        "工艺 A",
+        "工艺 B",
+        "工艺 C",
+        "工艺 D"
+      ],
+      "n": 32,
+      "summary": "kde_quartiles",
+      "paired": false
+    },
+    {
+      "id": "violin_03",
+      "kind": "violin",
+      "scene": 3,
+      "title": "算法运行延迟",
+      "file": "violin_03.csv",
+      "synthetic": true,
+      "xlabel": "算法",
+      "ylabel": "推理延迟 (ms)",
+      "groups": [
+        "算法 A",
+        "算法 B",
+        "算法 C",
+        "算法 D"
+      ],
+      "n": 32,
+      "summary": "kde_quartiles",
+      "paired": false
+    },
+    {
+      "id": "histogram_01",
+      "kind": "histogram",
+      "scene": 1,
+      "title": "纳米颗粒粒径分布",
+      "file": "histogram_01.csv",
+      "synthetic": true,
+      "xlabel": "粒径 (nm)",
+      "ylabel": "概率密度",
+      "groups": [
+        "制备批次 A",
+        "制备批次 B"
+      ],
+      "n": 350,
+      "summary": "density",
+      "bin_edges": [
+        34.782422741454134,
+        41.7750912399349,
+        48.76775973841566,
+        55.76042823689643,
+        62.7530967353772,
+        69.74576523385797,
+        76.73843373233873,
+        83.73110223081949,
+        90.72377072930027,
+        97.71643922778102,
+        104.7091077262618,
+        111.70177622474256,
+        118.69444472322331,
+        125.6871132217041,
+        132.67978172018485,
+        139.67245021866563,
+        146.66511871714638,
+        153.65778721562717,
+        160.65045571410792,
+        167.64312421258867,
+        174.63579271106946
+      ]
+    },
+    {
+      "id": "histogram_02",
+      "kind": "histogram",
+      "scene": 2,
+      "title": "仪器测量误差分布",
+      "file": "histogram_02.csv",
+      "synthetic": true,
+      "xlabel": "测量误差 (μm)",
+      "ylabel": "概率密度",
+      "groups": [
+        "原始校准",
+        "改进校准"
+      ],
+      "n": 350,
+      "summary": "density",
+      "bin_edges": [
+        -7.101107787183856,
+        -6.2895990938240764,
+        -5.478090400464297,
+        -4.666581707104518,
+        -3.8550730137447387,
+        -3.0435643203849594,
+        -2.23205562702518,
+        -1.4205469336654009,
+        -0.6090382403056216,
+        0.20247045305415767,
+        1.013979146413937,
+        1.8254878397737153,
+        2.6369965331334955,
+        3.4485052264932756,
+        4.260013919853054,
+        5.071522613212832,
+        5.8830313065726125,
+        6.694539999932393,
+        7.506048693292171,
+        8.317557386651949,
+        9.12906608001173
+      ]
+    },
+    {
+      "id": "histogram_03",
+      "kind": "histogram",
+      "scene": 3,
+      "title": "单细胞荧光分布",
+      "file": "histogram_03.csv",
+      "synthetic": true,
+      "xlabel": "荧光强度 (a.u.)",
+      "ylabel": "概率密度",
+      "groups": [
+        "未刺激",
+        "刺激后"
+      ],
+      "n": 350,
+      "summary": "density",
+      "bin_edges": [
+        58.056161124699464,
+        138.41107915623365,
+        218.76599718776785,
+        299.12091521930205,
+        379.4758332508363,
+        459.8307512823705,
+        540.1856693139047,
+        620.5405873454388,
+        700.895505376973,
+        781.2504234085072,
+        861.6053414400415,
+        941.9602594715756,
+        1022.3151775031098,
+        1102.670095534644,
+        1183.0250135661781,
+        1263.3799315977124,
+        1343.7348496292466,
+        1424.0897676607808,
+        1504.444685692315,
+        1584.7996037238493,
+        1665.1545217553835
+      ]
+    },
+    {
+      "id": "heatmap_01",
+      "kind": "heatmap",
+      "scene": 1,
+      "title": "热处理工艺性能窗口",
+      "file": "heatmap_01.csv",
+      "synthetic": true,
+      "xlabel": "保温时间 (min)",
+      "ylabel": "温度 (°C)",
+      "colorbar": "强度 (MPa)",
+      "columns": [
+        10,
+        20,
+        30,
+        40,
+        50,
+        60
+      ],
+      "rows": [
+        300,
+        350,
+        400,
+        450,
+        500
+      ],
+      "summary": "synthetic_matrix",
+      "diverging": false
+    },
+    {
+      "id": "heatmap_02",
+      "kind": "heatmap",
+      "scene": 2,
+      "title": "基因表达响应",
+      "file": "heatmap_02.csv",
+      "synthetic": true,
+      "xlabel": "处理条件",
+      "ylabel": "基因",
+      "colorbar": "标准化表达量",
+      "columns": [
+        "对照",
+        "处理 A",
+        "处理 B",
+        "处理 C",
+        "恢复"
+      ],
+      "rows": [
+        "IL6",
+        "TNF",
+        "STAT3",
+        "JUN",
+        "FOS",
+        "GAPDH"
+      ],
+      "summary": "synthetic_matrix",
+      "diverging": true
+    },
+    {
+      "id": "heatmap_03",
+      "kind": "heatmap",
+      "scene": 3,
+      "title": "跨数据集模型泛化",
+      "file": "heatmap_03.csv",
+      "synthetic": true,
+      "xlabel": "测试数据集",
+      "ylabel": "模型",
+      "colorbar": "准确率 (%)",
+      "columns": [
+        "数据集 A",
+        "数据集 B",
+        "数据集 C",
+        "数据集 D",
+        "数据集 E"
+      ],
+      "rows": [
+        "模型 A",
+        "模型 B",
+        "模型 C",
+        "模型 D"
+      ],
+      "summary": "synthetic_matrix",
+      "diverging": false
+    },
+    {
+      "id": "interval_01",
+      "kind": "interval",
+      "scene": 1,
+      "title": "材料改性效果差值",
+      "file": "interval_01.csv",
+      "synthetic": true,
+      "xlabel": "抗拉强度差值 (MPa)",
+      "ylabel": "实验比较",
+      "groups": [
+        "表面处理",
+        "掺杂改性",
+        "热处理",
+        "复合改性",
+        "界面增强"
+      ],
+      "n": 24,
+      "summary": "mean_t95",
+      "paired": false
+    },
+    {
+      "id": "interval_02",
+      "kind": "interval",
+      "scene": 2,
+      "title": "干预实验效果差值",
+      "file": "interval_02.csv",
+      "synthetic": true,
+      "xlabel": "血压变化差值 (mmHg)",
+      "ylabel": "实验比较",
+      "groups": [
+        "干预 A",
+        "干预 B",
+        "干预 C",
+        "干预 D",
+        "干预 E"
+      ],
+      "n": 24,
+      "summary": "mean_t95",
+      "paired": false
+    },
+    {
+      "id": "interval_03",
+      "kind": "interval",
+      "scene": 3,
+      "title": "模型消融效果差值",
+      "file": "interval_03.csv",
+      "synthetic": true,
+      "xlabel": "准确率差值 (百分点)",
+      "ylabel": "实验比较",
+      "groups": [
+        "加入特征",
+        "数据增强",
+        "去除正则",
+        "迁移学习",
+        "联合优化"
+      ],
+      "n": 24,
+      "summary": "mean_t95",
+      "paired": false
+    }
+  ]
+}

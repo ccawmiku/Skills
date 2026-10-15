@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "figures": 144,
+  "previews": 8,
+  "shared_datasets": 24,
+  "checks": [
+    "JPEG encoding/RGB/3000x2280/600dpi",
+    "all dataset hashes match",
+    "six styles share exact axis limits",
+    "fixed-seed data regenerate byte for byte",
+    "sample counts and finite inputs",
+    "zero bar baselines",
+    "normalized histograms",
+    "local documentation links"
+  ],
+  "fonts": {
+    "latin": "Times New Roman",
+    "chinese": "SimHei"
+  }
+}
