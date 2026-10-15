@@ -1,4 +1,4 @@
 interface:
-  display_name: "科研绘图六组模板"
-  short_description: "六组克制论文风格，8 类图型、共享模拟数据和 144 张例图"
-  default_prompt: "使用 $scientific-figure-templates 绘制科研数据图，保留中英文字体、封闭粗边框、向内刻度与虚线网格。"
+  display_name: "科研绘图十组结构模板"
+  short_description: "十种科研图结构与独立配色：共享数据、分面、横向、原始点和区间表达"
+  default_prompt: "使用 $scientific-figure-templates，先选择适合数据的结构，再选择配色；保留中英文字体、封闭粗边框、向内刻度和虚线网格。"

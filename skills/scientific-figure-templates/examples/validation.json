@@ -1,17 +1,22 @@
 {
   "status": "passed",
-  "figures": 144,
-  "previews": 8,
+  "main_figures": 240,
+  "palette_figures": 60,
+  "previews": 27,
   "shared_datasets": 24,
+  "alternative_palettes": 12,
+  "statistical_render_audits": 60,
   "checks": [
-    "JPEG encoding/RGB/3000x2280/600dpi",
-    "all dataset hashes match",
-    "six styles share exact axis limits",
-    "fixed-seed data regenerate byte for byte",
-    "sample counts and finite inputs",
-    "zero bar baselines",
-    "normalized histograms",
-    "local documentation links"
+    "all 300 JPEGs: RGB / recorded dimensions / 600 dpi / white background",
+    "shared CSV hashes and canonical data domains",
+    "24 datasets reproduce byte for byte",
+    "sample counts / finite values",
+    "histogram endpoints retained and densities normalized",
+    "zero bar baselines including horizontal and auxiliary panels",
+    "60 line/bar render audits: exact mean curves / exact visible raw samples / exact bar means",
+    "all audited axes: closed frames / inward ticks / dashed grids / text bounds",
+    "Chinese/Latin glyph mapping",
+    "all local Markdown links"
   ],
   "fonts": {
     "latin": "Times New Roman",

@@ -72,7 +72,7 @@ def generate(root=ROOT):
             elif scene==2: v=rng.normal(1.2-g,2.7-g*.9,350)
             else: v=rng.gamma(4+g*2,110,350)
             rows.extend(dict(group=group,value=y) for y in v)
-        frame=pd.DataFrame(rows);edges=np.histogram_bin_edges(frame.value,bins=20)
+        frame=pd.DataFrame(rows);edges=np.histogram_bin_edges(np.round(frame.value.to_numpy(),8),bins=20)
         save('histogram',scene,title,frame,xlabel=xlabel,ylabel='概率密度',groups=groups,n=350,summary='density',bin_edges=edges.tolist())
     heat=[('热处理工艺性能窗口','保温时间 (min)','温度 (°C)','强度 (MPa)',[10,20,30,40,50,60],[300,350,400,450,500]),
           ('基因表达响应','处理条件','基因','标准化表达量',['对照','处理 A','处理 B','处理 C','恢复'],['IL6','TNF','STAT3','JUN','FOS','GAPDH']),

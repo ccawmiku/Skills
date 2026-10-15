@@ -1,4 +1,4 @@
-"""Render six restrained scientific styles from shared CSVs. Run with --help."""
+"""Render ten restrained scientific styles from shared CSVs. Run with --help."""
 import argparse
 import hashlib
 import json
@@ -17,7 +17,7 @@ from matplotlib.text import Text
 import numpy as np
 import pandas as pd
 from scipy.stats import t
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
 
 ROOT=Path(__file__).resolve().parents[1]
 KINDS=['line','bar','scatter','box','violin','histogram','heatmap','interval']
@@ -28,7 +28,25 @@ STYLES={
  '04':dict(name='黑白印刷', colors=['#202020','#666666','#999999','#B5B5B5','#444444'],markers=['o','s','^','D'],lines=['-','--','-.'],fill='open',hatches=['','///','xxx'],width=1.6,band=.08,bins='step',cmap=['#FAFAFA','#BDBDBD','#303030']),
  '05':dict(name='自然低饱和', colors=['#39735A','#A56D51','#637F96','#94815F','#64616E'],markers=['D','o','v','s'],lines=['-','-','--'],fill='soft',hatches=['','',''],width=1.9,band=.11,bins='stepfilled',cmap=['#F4F7F2','#A4C2AF','#315D4D']),
  '06':dict(name='紫青精确', colors=['#6C568D','#238B91','#B68B41','#5C7088','#8A6675'],markers=['^','s','o','D'],lines=['-','-.','--'],fill='outline',hatches=['','',''],width=1.45,band=.06,bins='step',cmap=['#F7F4FA','#B9ACD2','#514774']),
+ '07':dict(name='墨线彩点', colors=['#254A68','#A84F45','#5E8269','#927243','#736280'],markers=['o','D','s','^'],lines=['-','--','-.'],fill='soft',hatches=['','',''],width=1.35,band=.07,bins='step',cmap=['#F4F7F9','#9BAFBE','#254A68'],neutral=True,bar_width=.16,marker_size=5.0),
+ '08':dict(name='横向舒展', colors=['#3B6E85','#997047','#767A4C','#88617A','#536B65'],markers=['s','o','D','^'],lines=['-','--','-.'],fill='light',hatches=['','',''],width=1.5,band=0,bins='step',cmap=['#F5F8F8','#ADCAD2','#3B6E85'],horizontal=True,uncertainty='envelope',marker_every=1000),
+ '09':dict(name='逐点区间', colors=['#415889','#9C654F','#4A837E','#947898','#7C8145'],markers=['o','^','s','D'],lines=['-','--','-.'],fill='outline',hatches=['','',''],width=1.4,band=0,bins='stepfilled',cmap=['#F5F6FA','#B2BFD6','#415889'],uncertainty='errorbar',raw_markers=True,bar_width=.19,box_width=.38,violin_width=.62),
+ '10':dict(name='分面比较', colors=['#367473','#9B5D67','#8D7A45','#646B95','#64875E'],markers=['D','s','o','^'],lines=['-','--','-.'],fill='light',hatches=['','|','-'],width=1.8,band=.12,bins='stepfilled',cmap=['#F3F8F7','#A6C9C5','#367473'],facets=True,box_width=.42),
+
 }
+
+# Layout is independent of colour. 01 is retained as the comparison baseline.
+STYLES['01'].update(name='标准叠加',layout='overlay')
+STYLES['02'].update(name='纵向分面',layout='series_rows')
+STYLES['03'].update(name='横向比较',layout='horizontal',horizontal=True,uncertainty='envelope',band=0)
+STYLES['04'].update(name='单色分栏',layout='category_columns',monochrome=True,band=0,uncertainty='errorbar')
+STYLES['05'].update(name='原始数据优先',layout='raw_overlay',raw_trajectories=True,split_distribution=True,bar_width=.24,bar_body=.45,bar_shift=-.05,raw_shift=.06)
+STYLES['06'].update(name='区段对照',layout='window_columns')
+STYLES['07'].update(name='直接标识',layout='direct_labels')
+STYLES['08'].update(name='均值波动双层',layout='uncertainty_panel',horizontal=False,uncertainty='none')
+STYLES['09'].update(name='汇总原始并列',layout='summary_raw',uncertainty='errorbar')
+STYLES['10'].update(name='组别区段矩阵',layout='matrix')
+from palettes import PALETTES, resolve, sample_plan
 
 def setup_fonts(font_dir=None,allow_fallback=False):
     if font_dir:
@@ -70,50 +88,64 @@ def draw(ax,d,df,st):
     """Public chart entry point; df and metadata may be replaced with real data."""
     apply_axes(ax)
     kind=d['kind'];cols=st['colors'];groups=d.get('groups',[])
+    if st.get('horizontal') and kind in ['bar','box','violin','histogram']:
+        from layouts import draw_horizontal
+        return draw_horizontal(ax,d,df,st)
     ax.set_xlabel(d['xlabel']);ax.set_ylabel(d['ylabel'])
     if kind=='line':
         for i,g in enumerate(groups):
             z=df[df.group==g].groupby('x').y.agg(['mean','std']);x=z.index.to_numpy();y=z['mean'].to_numpy();sd=z['std'].to_numpy()
+            if st.get('raw_trajectories'):
+                for _,trajectory in df[df.group==g].groupby('replicate'):
+                    ax.plot(trajectory.x,trajectory.y,color=cols[i],alpha=.18,lw=.65,zorder=1.6)
             ax.fill_between(x,y-sd,y+sd,color=cols[i],alpha=st['band'],linewidth=0,zorder=1.5)
-            ax.plot(x,y,color=cols[i],lw=st['width'],ls=st['lines'][i],marker=st['markers'][i],ms=4.6,
-                    mfc=face(st,cols[i]),mec=cols[i],mew=1.05,markevery=max(1,len(x)//8),label=g,zorder=3)
+            if st.get('uncertainty')=='envelope':
+                ax.plot(x,y-sd,color=cols[i],lw=.65,ls=(0,(2,3)),alpha=.65,zorder=2)
+                ax.plot(x,y+sd,color=cols[i],lw=.65,ls=(0,(2,3)),alpha=.65,zorder=2)
+            elif st.get('uncertainty')=='errorbar':
+                ax.errorbar(x,y,yerr=sd,fmt='none',ecolor=cols[i],elinewidth=.75,capsize=1.6,capthick=.7,zorder=2)
+            ax.plot(x,y,color='#333333' if st.get('neutral') else cols[i],lw=st['width'],ls=st['lines'][i],marker=st['markers'][i],ms=st.get('marker_size',4.6),
+                    mfc=cols[i] if st.get('neutral') else face(st,cols[i]),mec=cols[i],mew=1.05,markevery=st.get('marker_every',max(1,len(x)//8)),label=g,zorder=3)
         values=df.groupby(['group','x']).y.agg(['mean','std']);low=(values['mean']-values['std']).min();high=(values['mean']+values['std']).max();pad=(high-low)*.13
         ax.set_ylim(low-pad,high+pad);xpad=(df.x.max()-df.x.min())*.018;ax.set_xlim(df.x.min()-xpad,df.x.max()+xpad)
         ax.legend(loc='best',frameon=True)
     elif kind=='bar':
-        cats=d['categories'];x=np.arange(len(cats));w=.23
+        cats=d['categories'];x=np.arange(len(cats));w=st.get('bar_width',.23)
         for i,g in enumerate(groups):
             means=[];sds=[]
             for j,cat in enumerate(cats):
                 vals=df[(df.group==g)&(df.category.astype(str)==str(cat))].value.to_numpy();means.append(vals.mean());sds.append(vals.std(ddof=1))
                 jitter=np.linspace(-w*.21,w*.21,len(vals))
-                ax.scatter(np.full(len(vals),x[j]+(i-1)*w)+jitter,vals,s=8.5,facecolors='#252525',edgecolors='white',linewidths=.24,alpha=.73,zorder=4)
-            ax.bar(x+(i-1)*w,means,w*.89,label=g,color=face(st,cols[i]),edgecolor=cols[i],linewidth=1.15,hatch=st['hatches'][i],zorder=2)
-            ax.errorbar(x+(i-1)*w,means,yerr=sds,fmt='none',ecolor='#333333',elinewidth=.9,capsize=2.2,capthick=.9,zorder=3)
+                if not st.get('hide_raw'): ax.scatter(np.full(len(vals),x[j]+(i-(len(groups)-1)/2)*w)+jitter+st.get('raw_shift',0),vals,s=8.5,marker=st['markers'][i] if st.get('raw_markers') else 'o',facecolors=cols[i] if st.get('neutral') or st.get('raw_markers') else '#252525',edgecolors='white',linewidths=.24,alpha=.73,zorder=4)
+            ax.bar(x+(i-(len(groups)-1)/2)*w+st.get('bar_shift',0),means,w*st.get('bar_body',.89),label=g,color=face(st,cols[i]),edgecolor='#333333' if st.get('neutral') else cols[i],linewidth=1.15,hatch=st['hatches'][i],zorder=2)
+            if not st.get('hide_sd'): ax.errorbar(x+(i-(len(groups)-1)/2)*w+st.get('bar_shift',0),means,yerr=sds,fmt='none',ecolor='#333333',elinewidth=.9,capsize=2.2,capthick=.9,zorder=3)
         ax.set_xticks(x,cats);ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
         ax.set_ylim(0,df.value.max()*1.30);ax.set_xlim(-.6,len(cats)-.4)
         ax.legend(loc='upper left',ncols=3,columnspacing=.8,handlelength=1.2,handletextpad=.45,frameon=True)
     elif kind=='scatter':
         for i,g in enumerate(groups):
-            z=df[df.group==g];ax.scatter(z.x,z.y,label=g,s=22,marker=st['markers'][i],facecolors=face(st,cols[i]),edgecolors=cols[i],linewidths=.85,alpha=.82,zorder=3)
+            z=df[df.group==g];ax.scatter(z.x,z.y,label=g,s=22,marker=st['markers'][i],facecolors=face(st,cols[i]),edgecolors='#333333' if st.get('neutral') else cols[i],linewidths=.85,alpha=.82,zorder=3)
         ax.legend(loc='best',frameon=True)
     elif kind in ['box','violin']:
         vals=[df[df.group==g].value.to_numpy() for g in groups];positions=np.arange(1,len(groups)+1)
         if kind=='box':
-            bp=ax.boxplot(vals,positions=positions,widths=.53,patch_artist=True,showfliers=False,whis=1.5,
+            bp=ax.boxplot(vals,positions=positions-(.16 if st.get('split_distribution') else 0),widths=st.get('box_width',.38 if st.get('split_distribution') else .53),patch_artist=True,showfliers=False,whis=1.5,
                  medianprops=dict(color='#1C1C1C',linewidth=1.55),whiskerprops=dict(color='#444444',linewidth=1),capprops=dict(color='#444444',linewidth=1))
-            for i,b in enumerate(bp['boxes']): b.set_facecolor(face(st,cols[i]));b.set_edgecolor(cols[i]);b.set_linewidth(1.25);b.set_hatch(st['hatches'][i%3])
+            for i,b in enumerate(bp['boxes']): b.set_facecolor(face(st,cols[i]));b.set_edgecolor('#333333' if st.get('neutral') else cols[i]);b.set_linewidth(1.25);b.set_hatch(st['hatches'][i%3])
         else:
-            vp=ax.violinplot(vals,positions=positions,widths=.75,showextrema=False,bw_method='scott',points=120)
+            vp=ax.violinplot(vals,positions=positions,widths=st.get('violin_width',.75),showextrema=False,bw_method='scott',points=120)
             for i,b in enumerate(vp['bodies']):
-                b.set_facecolor(face(st,cols[i]));b.set_edgecolor(cols[i]);b.set_alpha(1 if st['fill'] in ['open','outline'] else .65);b.set_linewidth(1.2)
+                if st.get('split_distribution'):
+                    for path in b.get_paths(): path.vertices[:,0]=np.minimum(path.vertices[:,0],i+1)
+                b.set_facecolor(face(st,cols[i]));b.set_edgecolor('#333333' if st.get('neutral') else cols[i]);b.set_alpha(1 if st['fill'] in ['open','outline'] else .65);b.set_linewidth(1.2)
                 if st['hatches'][i%3]: b.set_hatch(st['hatches'][i%3])
             for i,v in enumerate(vals):
                 q=np.percentile(v,[25,50,75]);ax.vlines(i+1,q[0],q[2],color='#303030',lw=2.1,zorder=4);ax.scatter(i+1,q[1],s=15,c='white',edgecolors='#303030',lw=.7,zorder=5)
         for i,v in enumerate(vals):
-            # The same deterministic offsets in all six styles.
+            # The same deterministic offsets in all styles (axes swap for horizontal charts).
             jit=np.random.default_rng(100+i).uniform(-.13,.13,len(v))
-            ax.scatter(i+1+jit,v,s=9,facecolors=cols[i],edgecolors='white',linewidths=.25,alpha=.68,zorder=3)
+            if st.get('split_distribution'): jit+=.27
+            ax.scatter(i+1+jit,v,s=9,marker=st['markers'][i] if st.get('raw_markers') else 'o',facecolors=cols[i],edgecolors='white',linewidths=.25,alpha=.68,zorder=3)
         ax.set_xticks(positions,groups);ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator());ax.set_xlim(.4,len(groups)+.6)
         lo=df.value.min();hi=df.value.max();ax.set_ylim(max(0,lo-(hi-lo)*.15),hi+(hi-lo)*.15)
     elif kind=='histogram':
@@ -130,7 +162,7 @@ def draw(ax,d,df,st):
         cmap=LinearSegmentedColormap.from_list('custom',st['cmap'])
         if d.get('diverging'):
             cmap=LinearSegmentedColormap.from_list('diverging',[st['colors'][0],'#FAFAFA',st['colors'][1]])
-            if st['name']=='黑白印刷': cmap=LinearSegmentedColormap.from_list('diverging',['#222222','#FFFFFF','#999999'])
+            if st.get('monochrome') and not st.get('palette_id'): cmap=LinearSegmentedColormap.from_list('diverging',['#222222','#FFFFFF','#999999'])
             norm=TwoSlopeNorm(vmin=-2,vcenter=0,vmax=2)
         else: norm=Normalize(vmin=float(a.min()),vmax=float(a.max()))
         im=ax.imshow(a,aspect='auto',cmap=cmap,norm=norm,interpolation='nearest')
@@ -169,85 +201,54 @@ def load_data(root=ROOT): return json.loads((Path(root)/'data/datasets.json').re
 def save_figure(fig,path):
     fig.savefig(path,dpi=600,format='jpeg',facecolor='white',pil_kwargs={'quality':90,'subsampling':0})
 
-def contact_sheets(root,datasets,styles,font_info):
-    # Contact sheets are only navigational previews; single figures are the originals.
-    font=ImageFont.truetype(font_info['chinese']['path'],30)
-    small=ImageFont.truetype(font_info['chinese']['path'],23)
-    def label(xy,txt,font,fill):
-        x,y=xy
-        en=ImageFont.truetype(font_info['latin']['path'],font.size)
-        for ch in txt:
-            selected=font if ord(ch)>=0x2E80 else en
-            dr.text((x,y),ch,font=selected,fill=fill)
-            x+=selected.getlength(ch)
-    target=Path(root)/'previews';target.mkdir(exist_ok=True)
-    for code in styles:
-        canvas=Image.new('RGB',(2280,8*610+140),'white');dr=ImageDraw.Draw(canvas)
-        label((35,25),f'{code}  {STYLES[code]["name"]}   |   24 张例图 · 全部为模拟数据',font=font,fill='#252525')
-        for k,d in enumerate(datasets):
-            x=(k%3)*760;y=(k//3)*610+100
-            im=Image.open(Path(root)/'examples'/code/(d['id']+'.jpg'));im.thumbnail((740,545),Image.Resampling.LANCZOS)
-            canvas.paste(im,(x+(760-im.width)//2,y+42))
-            label((x+24,y+8),d['id']+'  '+d['title'],font=small,fill='#333333')
-        canvas.save(target/f'{code}_overview.jpg',quality=90,dpi=(600,600))
-    for kind in ['line','bar']:
-        canvas=Image.new('RGB',(2280,6*630+130),'white');dr=ImageDraw.Draw(canvas)
-        label((35,25),('折线图' if kind=='line' else '分组柱状图')+'：六组风格 × 三套共享模拟数据',font=font,fill='#252525')
-        for row,code in enumerate(STYLES):
-            for col,d in enumerate(z for z in datasets if z['kind']==kind):
-                x=col*760;y=row*630+95
-                label((x+25,y+6),f'{code} {STYLES[code]["name"]} · 场景 {d["scene"]}',font=small,fill='#333333')
-                p=Path(root)/'examples'/code/(d['id']+'.jpg')
-                if p.exists():
-                    im=Image.open(p);im.thumbnail((740,565),Image.Resampling.LANCZOS);canvas.paste(im,(x+(760-im.width)//2,y+45))
-        canvas.save(target/f'{kind}_comparison.jpg',quality=90,dpi=(600,600))
-
 def main():
+    from layouts import make_figure, inspect_figure
     ap=argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--root',type=Path,default=ROOT);ap.add_argument('--font-dir',type=Path,default=os.environ.get('SCIENTIFIC_FONTS_DIR'))
+    ap.add_argument('--root',type=Path,default=ROOT)
+    ap.add_argument('--font-dir',type=Path,default=os.environ.get('SCIENTIFIC_FONTS_DIR'))
     ap.add_argument('--styles',nargs='+',choices=list(STYLES),default=list(STYLES))
     ap.add_argument('--kinds',nargs='+',choices=KINDS,default=KINDS)
-    ap.add_argument('--allow-font-fallback',action='store_true');ap.add_argument('--no-previews',action='store_true')
-    args=ap.parse_args();warnings.filterwarnings('error',message=r'Glyph .* missing from font.*');font_info=setup_fonts(args.font_dir,args.allow_font_fallback)
+    ap.add_argument('--scenes',nargs='+',type=int,choices=[1,2,3],default=[1,2,3])
+    ap.add_argument('--palettes',nargs='+',choices=['default']+list(PALETTES),default=['default'])
+    ap.add_argument('--palette-samples',action='store_true',help='Use each style’s three curated alternative palettes')
+    ap.add_argument('--allow-font-fallback',action='store_true')
+    ap.add_argument('--no-previews',action='store_true')
+    args=ap.parse_args()
+    warnings.filterwarnings('error',message=r'Glyph .* missing from font.*')
+    font_info=setup_fonts(args.font_dir,args.allow_font_fallback)
     root=args.root;datasets=load_data(root);records=[]
     for code in args.styles:
-        dest=root/'examples'/code;dest.mkdir(parents=True,exist_ok=True)
-        for d in datasets:
-            if d['kind'] not in args.kinds: continue
-            csv=root/'data'/d['file'];df=pd.read_csv(csv, dtype={'category':str} if d['kind']=='bar' else None)
-            fig,ax=plt.subplots(figsize=(5.0,3.8))
-            fig.subplots_adjust(left=.19 if d['kind']=='interval' else .17,right=.94 if d['kind']!='heatmap' else .9,bottom=.18,top=.95)
-            draw(ax,d,df,STYLES[code]);fig.canvas.draw();check_axes(ax)
-            # Text and legend bounds are checked at the actual export layout.
-            renderer=fig.canvas.get_renderer();figbox=fig.bbox
-            ignored=set()
-            for panel in fig.axes:
-                for axis,lim in [(panel.xaxis,panel.get_xlim()),(panel.yaxis,panel.get_ylim())]:
-                    for tick in axis.get_major_ticks()+axis.get_minor_ticks():
-                        if not min(lim)<=tick.get_loc()<=max(lim):
-                            ignored.update([id(tick.label1),id(tick.label2)])
-            for obj in fig.findobj(Text):
-                if id(obj) not in ignored and obj.get_visible() and obj.get_text():
-                    b=obj.get_window_extent(renderer)
-                    if b.x0 < -1 or b.y0 < -1 or b.x1 > figbox.x1+1 or b.y1 > figbox.y1+1:
-                        raise RuntimeError(f'Text outside canvas: {code}/{d["id"]}: {obj.get_text()}')
-            path=dest/(d['id']+'.jpg');save_figure(fig,path)
-            limits=dict(x=list(ax.get_xlim()),y=list(ax.get_ylim()))
-            plt.close(fig)
-            with Image.open(path) as im:
-                assert im.format=='JPEG' and im.size==(3000,2280) and im.info.get('dpi')==(600,600)
-            records.append(dict(style=code,dataset=d['id'],path=str(path.relative_to(root)),csv_sha256=hashlib.sha256(csv.read_bytes()).hexdigest(),limits=limits,width=3000,height=2280,dpi=600,quality=90,synthetic=True))
-            print(f'{code}/{d["id"]}',flush=True)
-    rendered_count=len(records)
-    manifest_path=root/'examples/manifest.json'
-    if manifest_path.exists():
-        old=json.loads(manifest_path.read_text()).get('figures',[])
-        updated={(r['style'],r['dataset']) for r in records}
-        records=[r for r in old if (r['style'],r['dataset']) not in updated]+records
-        records.sort(key=lambda r:(r['style'],KINDS.index(r['dataset'].rsplit('_',1)[0]),r['dataset']))
+        for palette in sample_plan(STYLES)[code] if args.palette_samples else args.palettes:
+            dest=root/'examples'/code if palette=='default' else root/'examples/palettes'/code/palette
+            dest.mkdir(parents=True,exist_ok=True)
+            for d in datasets:
+                if d['kind'] not in args.kinds or d['scene'] not in args.scenes: continue
+                csv=root/'data'/d['file']
+                df=pd.read_csv(csv,dtype={'category':str} if d['kind']=='bar' else None)
+                st=resolve(STYLES[code],palette)
+                fig,axes,global_limits=make_figure(d,df,st)
+                fig.set_size_inches(np.round(fig.get_size_inches(),2))
+                fig.canvas.draw();inspect_figure(fig,axes)
+                path=dest/(d['id']+'.jpg');save_figure(fig,path)
+                width,height=map(lambda v:round(v*600),fig.get_size_inches())
+                panel_limits=[dict(x=list(ax.get_xlim()),y=list(ax.get_ylim())) for ax in axes]
+                plt.close(fig)
+                with Image.open(path) as im:
+                    assert im.format=='JPEG' and im.size==(width,height) and im.info.get('dpi')==(600,600)
+                records.append(dict(style=code,palette=palette,dataset=d['id'],layout=STYLES[code]['layout'],
+                    path=str(path.relative_to(root)),csv_sha256=hashlib.sha256(csv.read_bytes()).hexdigest(),
+                    global_limits=global_limits,panel_limits=panel_limits,width=width,height=height,dpi=600,quality=90,synthetic=True))
+                print(f'{code}/{palette}/{d["id"]}',flush=True)
+    count=len(records);manifest_path=root/'examples/manifest.json'
+    old=json.loads(manifest_path.read_text()).get('figures',[]) if manifest_path.exists() else []
+    updated={(r['style'],r.get('palette','default'),r['dataset']) for r in records}
+    records=[r for r in old if (r['style'],r.get('palette','default'),r['dataset']) not in updated]+records
+    records.sort(key=lambda r:(r['style'],r.get('palette','default'),KINDS.index(r['dataset'].rsplit('_',1)[0]),r['dataset']))
     report=dict(fonts=font_info,software=dict(python=sys.version.split()[0],matplotlib=matplotlib.__version__,numpy=np.__version__,pandas=pd.__version__),figures=records)
-    (root/'examples/manifest.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
-    if not args.no_previews and set(args.kinds)==set(KINDS):contact_sheets(root,datasets,args.styles,font_info)
-    print(f'Rendered {rendered_count} figures; manifest contains {len(records)} figures.')
+    manifest_path.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
+    if not args.no_previews:
+        from preview import build
+        build(root,font_info)
+    print(f'Rendered {count} figures; manifest contains {len(records)} figures.')
 
 if __name__=='__main__':main()

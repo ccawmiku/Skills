@@ -7,7 +7,7 @@
 | Skill | 用途 |
 | --- | --- |
 | [python-scientific-plotting](skills/python-scientific-plotting/SKILL.md) | Python 静态科研绘图的个人样式规范：中英文字体、坐标轴、带边框图例、克制标注，默认交付 600 dpi、质量参数 90 的 JPEG。 |
-| [scientific-figure-templates](skills/scientific-figure-templates/SKILL.md) | 六组独立科研数据图模板：8 类图型、每类 3 套共享模拟数据、144 张 600 dpi JPEG，含虚线网格、复现脚本和论文参考记录。[全部例图](skills/scientific-figure-templates/README.md) |
+| [scientific-figure-templates](skills/scientific-figure-templates/SKILL.md) | 十组科研数据图结构：8 类图型、每类 3 套共享模拟数据、240 张主图 + 60 张配色例图，另有 12 套独立配色；含分面、横向、原始数据/汇总组织、虚线网格与复现脚本。[全部例图](skills/scientific-figure-templates/README.md) |
 | [software-development](skills/software-development/SKILL.md) | 按用户能力画像协作的软件开发与代码排障：自主承担工程判断，限定调查范围，以必要改动和实际验证控制工作投入。 |
 
 ## 仓库结构
