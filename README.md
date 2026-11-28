@@ -7,7 +7,7 @@
 | Skill | 用途 |
 | --- | --- |
 | [python-scientific-plotting](skills/python-scientific-plotting/SKILL.md) | Python 静态科研绘图：绘前确认、个人样式与默认 JPEG 交付规范。 |
-| [software-development](skills/software-development/SKILL.md) | 按用户能力画像协作的软件开发与代码排障：自主承担工程判断，限定调查范围，以必要改动和实际验证控制工作投入。 |
+| [software-development](skills/software-development/SKILL.md) | 软件开发与代码协作：需求对齐、方案评估、部署、密钥安全和验证。 |
 
 ## 仓库结构
 
