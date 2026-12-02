@@ -1,39 +1,26 @@
-# 我的 Codex Skills
+# Codex Skills
 
-集中维护个人创建和定制的 Codex skills。每个 skill 是一个独立目录，本仓库可以持续添加新的 skill。
+这里维护两个可独立安装的 Codex skill。每个 skill 以 `SKILL.md` 为入口，随目录附带所需的界面元数据和参考资料。
 
-## Skill 目录
-
-| Skill | 用途 |
+| Skill | 适用任务 |
 | --- | --- |
-| [python-scientific-plotting](skills/python-scientific-plotting/SKILL.md) | Python 静态科研绘图：绘前确认、个人样式与默认 JPEG 交付规范。 |
-| [software-development](skills/software-development/SKILL.md) | 软件开发与代码协作：需求对齐、方案评估、部署、密钥安全和验证。 |
+| [python-scientific-plotting](skills/python-scientific-plotting/SKILL.md) | 用 Python 从已有数据制作静态科研图。包含绘前确认、坐标轴与字体偏好，以及 JPEG 交付要求。 |
+| [software-development](skills/software-development/SKILL.md) | 软件开发、故障排查和方案评估。记录需求澄清、凭据处理、部署与交付验证的个人协作习惯。 |
 
-## 仓库结构
+## 安装与使用
 
-```text
-skills/
-├── python-scientific-plotting/
-│   ├── SKILL.md
-│   ├── agents/openai.yaml
-│   └── references/
-│       ├── style-reference.md
-│       └── examples/
-└── software-development/
-    ├── SKILL.md
-    └── agents/openai.yaml
+从本仓库根目录执行以下命令，将绘图 skill 安装到当前用户的 Codex skill 搜索目录。最后一行会在已有同名目录时停止。
+
+```sh
+mkdir -p "$HOME/.agents/skills"
+test ! -e "$HOME/.agents/skills/python-scientific-plotting" &&
+  cp -R skills/python-scientific-plotting "$HOME/.agents/skills/"
 ```
 
-每个 `skills/<skill-name>/` 目录保存完整的 skill，包括入口说明和实际需要的参考资料、图片或脚本。系统内置 skills 与插件自带 skills 不收录在这个个人仓库中。
+在 Codex 中输入 `$python-scientific-plotting` 显式调用。安装软件开发 skill 时，将命令中的目录名替换为 `software-development`。仅供某个项目使用时，可复制到该项目根目录的 `.agents/skills/`。具体发现规则见 [Codex skills 文档](https://developers.openai.com/codex/skills)。
 
-## 本地使用
+## 维护
 
-将需要的 `skills/<skill-name>/` 整个目录复制到个人 Codex skills 目录中：`$CODEX_HOME/skills/`，未设置 `CODEX_HOME` 时使用 `~/.codex/skills/`。保留每个 skill 的独立目录，不要将本仓库直接覆盖到整个 Codex 配置目录。
-
-例如绘图 skill 可以通过 `$python-scientific-plotting` 显式调用。
-
-## 添加与更新
-
-新增 skill 时，在 `skills/` 下添加独立目录及其 `SKILL.md`，并更新上面的目录索引。修改本地已安装的 skill 后，将修改同步到仓库中的对应目录再提交；仓库与本地安装目录不会自动同步。
-
-参考图片只用于各 skill 中说明的用途，不因为被收录而成为通用要求。
+- 在 `skills/<name>/SKILL.md` 保持目录名与 frontmatter 中的 `name` 一致，并用 `description` 说明触发条件。
+- `agents/openai.yaml` 提供各 skill 的显示名称和短描述。绘图 skill 的[样式说明](skills/python-scientific-plotting/references/style-reference.md)与示例图片使用相对路径，复制目录时一并保留。
+- 更新仓库后，将所需变更同步到已安装的副本。安装步骤使用文件复制，Git 拉取只更新仓库中的版本。
