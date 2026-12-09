@@ -6,6 +6,7 @@
 | --- | --- |
 | [python-scientific-plotting](skills/python-scientific-plotting/SKILL.md) | 用 Python 从已有数据制作静态科研图。包含绘前确认、坐标轴与字体偏好，以及 JPEG 交付要求。 |
 | [software-development](skills/software-development/SKILL.md) | 软件开发、故障排查和方案评估。记录需求澄清、凭据处理、部署与交付验证的个人协作习惯。 |
+| [pdf-reading-preferences](skills/pdf-reading-preferences/SKILL.md) | 根据任务优先提取 PDF 文字，在需要视觉信息或验证排版时渲染页面。 |
 
 ## 安装与使用
 
