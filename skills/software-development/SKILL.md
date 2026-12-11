@@ -70,3 +70,5 @@ description: 开发或修改软件与脚本、排查故障、审查代码或评�
     - Git Commit 标题、PR 标题与分支说明
 - **用词规范**：主体语义、动作谓词与结构描述必须为中文；仅专有名词、系统名、协议名或代码标识符（如 `Cloudflare`、`Wrangler`、`Concord`、`SSH`）可保留英文原样。
 - **作用范围说明**：Antigravity 左侧会话列表的自动标题由 IDE 内置摘要服务独立生成，不直接读取 `GEMINI.md`；Agent 应在首轮响应、步骤标题与 Artifact 标题中优先使用简洁中文概括任务，以提高会话自动命名命中中文的概率。
+  
+## 涉及网页ui开发或者修改请参考https://github.com/GoogleChrome/modern-web-guidance-src 这个skill，如果本机有就不用重复下载
